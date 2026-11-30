@@ -21,6 +21,15 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Proteksi rute Profil & Pengaturan (/profile) — semua user yang login
+  if (pathname.startsWith("/profile")) {
+    if (!user) {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("redirect", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
+
   // Proteksi rute Kitchen Display System (/kds) — khusus tenant (owner/cashier) & admin
   if (pathname.startsWith("/kds")) {
     if (!user) {
@@ -51,5 +60,11 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/login", "/register", "/kds/:path*", "/admin/:path*"],
+  matcher: [
+    "/login",
+    "/register",
+    "/profile/:path*",
+    "/kds/:path*",
+    "/admin/:path*",
+  ],
 };

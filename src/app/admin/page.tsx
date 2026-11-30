@@ -39,6 +39,12 @@ async function AdminContent() {
               <p className="text-xs text-[#575049]">{getRoleLabel(user)}</p>
             </div>
             <Link
+              href="/profile"
+              className="min-h-[40px] inline-flex items-center px-3.5 border border-[#DFD6CA] bg-[#FFFDF9] text-xs font-semibold hover:bg-[#EBE3D7] transition-colors"
+            >
+              Profil
+            </Link>
+            <Link
               href="/kds"
               className="min-h-[40px] inline-flex items-center px-3.5 border border-[#B85016] text-[#B85016] text-xs font-semibold hover:bg-[#B85016] hover:text-white transition-colors"
             >

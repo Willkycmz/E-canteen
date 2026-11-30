@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { AuthUser } from "@/lib/auth";
+import type { AuthUser, UserPreferences } from "@/lib/auth";
 
 interface RegisterBuyerPayload {
   fullName: string;
@@ -10,6 +10,15 @@ interface RegisterBuyerPayload {
   password: string;
   nimNip: string;
   phoneNumber: string;
+}
+
+interface UpdateProfilePayload {
+  fullName?: string;
+  nimNip?: string;
+  phoneNumber?: string;
+  currentPassword?: string;
+  newPassword?: string;
+  preferences?: UserPreferences;
 }
 
 interface AuthStoreState {
@@ -24,6 +33,9 @@ interface AuthStoreState {
   ) => Promise<{ ok: boolean; user?: AuthUser; error?: string }>;
   registerBuyer: (
     payload: RegisterBuyerPayload
+  ) => Promise<{ ok: boolean; user?: AuthUser; error?: string }>;
+  updateProfile: (
+    payload: UpdateProfilePayload
   ) => Promise<{ ok: boolean; user?: AuthUser; error?: string }>;
   logout: () => Promise<void>;
 }
@@ -100,6 +112,33 @@ export const useAuthStore = create<AuthStoreState>()(
             };
           }
           set({ user: data.user, isLoading: false, hasHydrated: true });
+          return { ok: true, user: data.user };
+        } catch {
+          set({ isLoading: false });
+          return { ok: false, error: "Gagal terhubung ke server." };
+        }
+      },
+
+      updateProfile: async (payload) => {
+        set({ isLoading: true });
+        try {
+          const res = await fetch("/api/profile", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = (await res.json()) as {
+            user?: AuthUser;
+            error?: string;
+          };
+          if (!res.ok || !data.user) {
+            set({ isLoading: false });
+            return {
+              ok: false,
+              error: data.error || "Gagal memperbarui profil.",
+            };
+          }
+          set({ user: data.user, isLoading: false });
           return { ok: true, user: data.user };
         } catch {
           set({ isLoading: false });

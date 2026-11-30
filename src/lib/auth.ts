@@ -1,6 +1,12 @@
 export type UserRole = "buyer" | "tenant" | "admin";
 export type StaffRole = "owner" | "cashier";
 
+export interface UserPreferences {
+  defaultOrderType: "dine_in" | "takeaway";
+  pushNotifications: boolean;
+  vibrationFeedback: boolean;
+}
+
 export interface AuthUser {
   id: string;
   fullName: string;
@@ -13,6 +19,7 @@ export interface AuthUser {
   tenantName?: string;
   boothNumber?: string;
   staffRole?: StaffRole;
+  preferences?: UserPreferences;
 }
 
 export interface DemoAccount extends AuthUser {

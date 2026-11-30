@@ -53,7 +53,9 @@ export function CartOrderDrawer() {
   );
   const [nimNip, setNimNip] = useState(() => authUser?.nimNip ?? "");
   const [tableNumber, setTableNumber] = useState("");
-  const [orderType, setOrderType] = useState<OrderType>("dine_in");
+  const [orderType, setOrderType] = useState<OrderType>(
+    () => authUser?.preferences?.defaultOrderType ?? "dine_in"
+  );
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("qris");
   const [proofFileName, setProofFileName] = useState("");
   const [errorMsg, setErrorMsg] = useState("");

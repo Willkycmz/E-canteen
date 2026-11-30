@@ -41,6 +41,12 @@ async function KdsContent() {
               <p className="text-xs text-[#575049]">{getRoleLabel(user)}</p>
             </div>
             <Link
+              href="/profile"
+              className="min-h-[40px] inline-flex items-center px-3.5 border border-[#DFD6CA] bg-[#FFFDF9] text-xs font-semibold hover:bg-[#EBE3D7] transition-colors"
+            >
+              Profil
+            </Link>
+            <Link
               href="/"
               className="min-h-[40px] inline-flex items-center px-3.5 border border-[#DFD6CA] bg-[#F5F1EB] text-xs font-semibold hover:bg-[#EBE3D7] transition-colors"
             >

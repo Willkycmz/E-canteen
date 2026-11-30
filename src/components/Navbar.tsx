@@ -118,7 +118,11 @@ export function Navbar() {
                   Admin Panel
                 </Link>
               )}
-              <div className="hidden lg:flex flex-col text-right leading-tight px-2">
+              <Link
+                href="/profile"
+                className="inline-flex flex-col text-right leading-tight px-2.5 py-1 hover:bg-[#EBE3D7]/60 transition-colors"
+                title="Buka Profil & Pengaturan"
+              >
                 <span className="text-xs font-semibold text-[#1C1C1C] truncate max-w-[140px]">
                   {user.fullName}
                 </span>
@@ -126,7 +130,7 @@ export function Navbar() {
                   {getRoleLabel(user)}
                   {user.boothNumber ? ` · ${user.boothNumber}` : ""}
                 </span>
-              </div>
+              </Link>
               <button
                 type="button"
                 onClick={handleLogout}
@@ -209,6 +213,13 @@ export function Navbar() {
                   <strong className="text-[#1C1C1C]">{user.fullName}</strong> (
                   {getRoleLabel(user)})
                 </div>
+                <Link
+                  href="/profile"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-center min-h-[44px] border border-[#DFD6CA] bg-[#FFFDF9] text-sm font-semibold text-[#1C1C1C]"
+                >
+                  Profil &amp; Pengaturan
+                </Link>
                 {user.role === "tenant" && (
                   <Link
                     href="/kds"
