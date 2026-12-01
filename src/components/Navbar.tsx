@@ -1,7 +1,11 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CAMPUS_INFO } from "@/data/canteen";
+import { getRoleLabel } from "@/lib/auth";
+import { useAuthStore } from "@/store/authStore";
 import { useCartStore } from "@/store/cartStore";
 import { BagIcon, BowlLogoMark } from "./Icons";
 
@@ -14,13 +18,28 @@ const NAV_LINKS = [
 ];
 
 export function Navbar() {
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeHash, setActiveHash] = useState("#beranda");
   const entries = useCartStore((s) => s.entries);
   const activeOrder = useCartStore((s) => s.activeOrder);
   const openDrawer = useCartStore((s) => s.openDrawer);
 
+  const user = useAuthStore((s) => s.user);
+  const fetchSession = useAuthStore((s) => s.fetchSession);
+  const logout = useAuthStore((s) => s.logout);
+
   const totalQty = entries.reduce((sum, item) => sum + item.quantity, 0);
+
+  useEffect(() => {
+    void fetchSession();
+  }, [fetchSession]);
+
+  async function handleLogout() {
+    await logout();
+    setMobileOpen(false);
+    router.refresh();
+  }
 
   useEffect(() => {
     function handleKey(e: KeyboardEvent) {
@@ -81,6 +100,54 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2.5">
+          {user ? (
+            <div className="hidden sm:flex items-center gap-2">
+              {user.role === "tenant" && (
+                <Link
+                  href="/kds"
+                  className="inline-flex items-center min-h-[44px] px-3.5 border border-[#B85016] text-[#B85016] text-xs font-semibold hover:bg-[#B85016] hover:text-white transition-colors"
+                >
+                  Kitchen KDS
+                </Link>
+              )}
+              {user.role === "admin" && (
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center min-h-[44px] px-3.5 border border-[#B85016] text-[#B85016] text-xs font-semibold hover:bg-[#B85016] hover:text-white transition-colors"
+                >
+                  Admin Panel
+                </Link>
+              )}
+              <Link
+                href="/profile"
+                className="inline-flex flex-col text-right leading-tight px-2.5 py-1 hover:bg-[#EBE3D7]/60 transition-colors"
+                title="Buka Profil & Pengaturan"
+              >
+                <span className="text-xs font-semibold text-[#1C1C1C] truncate max-w-[140px]">
+                  {user.fullName}
+                </span>
+                <span className="text-[11px] text-[#575049]">
+                  {getRoleLabel(user)}
+                  {user.boothNumber ? ` · ${user.boothNumber}` : ""}
+                </span>
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center min-h-[44px] px-3 border border-[#DFD6CA] bg-[#FFFDF9] text-xs font-semibold text-[#575049] hover:text-[#1C1C1C] hover:bg-[#EBE3D7] transition-colors cursor-pointer"
+              >
+                Keluar
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              className="hidden sm:inline-flex items-center min-h-[44px] px-4 border border-[#DFD6CA] bg-[#FFFDF9] text-xs font-semibold text-[#1C1C1C] hover:bg-[#EBE3D7] transition-colors"
+            >
+              Masuk
+            </Link>
+          )}
+
           <button
             type="button"
             onClick={openDrawer}
@@ -138,6 +205,57 @@ export function Navbar() {
               </li>
             ))}
           </ul>
+          <div className="mt-3 pt-3 border-t border-[#DFD6CA] flex flex-col gap-2">
+            {user ? (
+              <>
+                <div className="px-3 py-1.5 text-xs text-[#575049]">
+                  Masuk sebagai{" "}
+                  <strong className="text-[#1C1C1C]">{user.fullName}</strong> (
+                  {getRoleLabel(user)})
+                </div>
+                <Link
+                  href="/profile"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-center min-h-[44px] border border-[#DFD6CA] bg-[#FFFDF9] text-sm font-semibold text-[#1C1C1C]"
+                >
+                  Profil &amp; Pengaturan
+                </Link>
+                {user.role === "tenant" && (
+                  <Link
+                    href="/kds"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-center min-h-[44px] border border-[#B85016] text-[#B85016] text-sm font-semibold"
+                  >
+                    Buka Kitchen KDS
+                  </Link>
+                )}
+                {user.role === "admin" && (
+                  <Link
+                    href="/admin"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-center min-h-[44px] border border-[#B85016] text-[#B85016] text-sm font-semibold"
+                  >
+                    Buka Admin Panel
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex items-center justify-center min-h-[44px] border border-[#DFD6CA] bg-[#F5F1EB] text-sm font-semibold text-[#1C1C1C] cursor-pointer"
+                >
+                  Keluar
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/login"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-center min-h-[44px] bg-[#1C1C1C] text-white text-sm font-semibold"
+              >
+                Masuk / Daftar Akun
+              </Link>
+            )}
+          </div>
         </nav>
       )}
     </header>

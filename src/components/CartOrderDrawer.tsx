@@ -7,6 +7,7 @@ import {
   type OrderType,
   type PaymentMethod,
 } from "@/data/canteen";
+import { useAuthStore } from "@/store/authStore";
 import { useCartStore } from "@/store/cartStore";
 import { QrisGlyph } from "./Icons";
 
@@ -46,10 +47,15 @@ export function CartOrderDrawer() {
   const cancelActiveOrder = useCartStore((s) => s.cancelActiveOrder);
   const resetActiveOrder = useCartStore((s) => s.resetActiveOrder);
 
-  const [customerName, setCustomerName] = useState("");
-  const [nimNip, setNimNip] = useState("");
+  const authUser = useAuthStore((s) => s.user);
+  const [customerName, setCustomerName] = useState(
+    () => authUser?.fullName ?? ""
+  );
+  const [nimNip, setNimNip] = useState(() => authUser?.nimNip ?? "");
   const [tableNumber, setTableNumber] = useState("");
-  const [orderType, setOrderType] = useState<OrderType>("dine_in");
+  const [orderType, setOrderType] = useState<OrderType>(
+    () => authUser?.preferences?.defaultOrderType ?? "dine_in"
+  );
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("qris");
   const [proofFileName, setProofFileName] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
